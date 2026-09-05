@@ -1,0 +1,11 @@
+data/
+models/*.joblib
+models/*.h5
+models/*.tflite
+*.npy
+*.zip
+venv/
+nasa_env/
+.ipynb_checkpoints/
+__pycache__/
+.DS_Store
