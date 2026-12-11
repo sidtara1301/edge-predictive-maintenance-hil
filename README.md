@@ -13,36 +13,6 @@ This system intentionally contrasts two distinct machine learning paradigms opti
 
 To validate the models on actual hardware, a Python simulation script reads the CMAPSS test set, scales the telemetry, packs the 30-cycle features into a raw binary payload, and broadcasts it over UART to an ESP32 (or similar microcontroller). The MCU processes the payload sequentially through both models and actuates diagnostic LEDs based on failure thresholds.
 
-```mermaid
-flowchart TD
-    subgraph Host PC [Host Laptop / Workstation]
-        A[NASA CMAPSS Test Set] --> B[MinMaxScaler]
-        B --> C[30-Cycle Sliding Window]
-        C --> D[Pack to Little-Endian Binary Payload]
-        D -->|500,000 Baud UART| E
-    end
-
-    subgraph Edge Device [ESP32 Microcontroller]
-        E((UART RX Buffer)) --> F{Parse 'SYNC' Header}
-        F -->|Extract 420 floats| G[Input Feature Buffer]
-        
-        G --> H[Isolation Forest C++ Decision Function]
-        G --> I[Quantize FP32 -> INT8]
-        I --> J[TFLite Micro 1D-CNN Inference]
-        J --> K[Dequantize INT8 -> FP32]
-        
-        H --> L{Thresholding Logic}
-        K --> L
-        
-        L --> M((Red LED 1: CNN Alert))
-        L --> N((Red LED 2: iForest Alert))
-        L --> O((Green LED: Nominal))
-        
-        L -->|Transmit Scores| P((UART TX Buffer))
-    end
-    
-    P -->|Print to Console| HostPC_Console((Host Python Console))
-```
 
 ## Project Structure
 * `data/`: Raw and processed CMAPSS datasets.
